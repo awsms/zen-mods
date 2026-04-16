@@ -1,0 +1,14 @@
+[
+  {
+    "property": "theme-remove-navigation-buttons-hide-back",
+    "label": "Hide back button",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "property": "theme-remove-navigation-buttons-hide-forward",
+    "label": "Hide forward button",
+    "type": "checkbox",
+    "defaultValue": true
+  }
+]

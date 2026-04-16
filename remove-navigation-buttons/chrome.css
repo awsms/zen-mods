@@ -1,0 +1,11 @@
+@media (-moz-bool-pref: "theme-remove-navigation-buttons-hide-back") {
+  #back-button {
+    display: none !important;
+  }
+}
+
+@media (-moz-bool-pref: "theme-remove-navigation-buttons-hide-forward") {
+  #forward-button {
+    display: none !important;
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "d78db9f1-0a03-467b-aee2-5b058c706799",
+  "name": "Remove Navigation Buttons",
+  "description": "Removes the back and forward buttons from the toolbar.",
+  "author": "awsms",
+  "version": "1.0.0",
+  "style": "chrome.css",
+  "readme": "README.md",
+  "preferences": "preferences.json",
+  "tags": [
+    "toolbar",
+    "navigation"
+  ],
+  "createdAt": "2026-04-16",
+  "updatedAt": "2026-04-16"
+}
