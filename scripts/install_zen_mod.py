@@ -24,6 +24,30 @@ def parse_args() -> argparse.Namespace:
         help="Path to the local mod directory or its theme.json file",
     )
     parser.add_argument(
+        "--id",
+        dest="mod_id",
+        help="Mod UUID to register when theme.json is missing",
+    )
+    parser.add_argument(
+        "--name",
+        help="Display name to register when theme.json is missing",
+    )
+    parser.add_argument(
+        "--author",
+        default="",
+        help="Author to register when theme.json is missing",
+    )
+    parser.add_argument(
+        "--description",
+        default="",
+        help="Description to register when theme.json is missing",
+    )
+    parser.add_argument(
+        "--version",
+        default="1.0.0",
+        help="Version to register when theme.json is missing",
+    )
+    parser.add_argument(
         "--force",
         action="store_true",
         help="Replace an existing installed mod directory or symlink for the same UUID",
@@ -48,10 +72,6 @@ def resolve_mod_dir(mod_arg: str) -> Path:
     else:
         mod_dir = mod_path
 
-    theme_json = mod_dir / "theme.json"
-    if not theme_json.is_file():
-        fail(f"missing theme.json in mod directory: {mod_dir}")
-
     chrome_css = mod_dir / "chrome.css"
     if not chrome_css.is_file():
         fail(f"missing chrome.css in mod directory: {mod_dir}")
@@ -59,8 +79,11 @@ def resolve_mod_dir(mod_arg: str) -> Path:
     return mod_dir
 
 
-def load_theme_manifest(mod_dir: Path) -> dict:
+def load_theme_manifest(mod_dir: Path) -> dict | None:
     theme_json = mod_dir / "theme.json"
+    if not theme_json.is_file():
+        return None
+
     try:
         data = json.loads(theme_json.read_text())
     except json.JSONDecodeError as exc:
@@ -78,6 +101,26 @@ def load_theme_manifest(mod_dir: Path) -> dict:
         fail(f"theme.json is missing a valid string name: {theme_json}")
 
     return data
+
+
+def infer_metadata(args: argparse.Namespace, mod_dir: Path, theme: dict | None) -> dict:
+    if theme is not None:
+        return theme
+
+    if not args.mod_id:
+        fail("theme.json is missing, so --id is required")
+
+    name = args.name or mod_dir.name
+    if not name.strip():
+        fail("theme.json is missing, so provide a non-empty --name")
+
+    return {
+        "id": args.mod_id,
+        "name": name,
+        "description": args.description,
+        "author": args.author,
+        "version": args.version,
+    }
 
 
 def ensure_profile(profile_arg: str) -> Path:
@@ -159,7 +202,7 @@ def main() -> int:
 
     profile_dir = ensure_profile(args.profile)
     source_mod_dir = resolve_mod_dir(args.mod)
-    theme = load_theme_manifest(source_mod_dir)
+    theme = infer_metadata(args, source_mod_dir, load_theme_manifest(source_mod_dir))
 
     mods_root = profile_dir / "chrome" / "zen-themes"
     dest_mod_dir = mods_root / theme["id"]
